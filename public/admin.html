@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — DeployBuddies</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+  <!-- Background Effects -->
+  <div class="bg-glow bg-glow--1"></div>
+  <div class="bg-glow bg-glow--2"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">⚡ DeployBuddies <span style="font-size: 0.6em; color: var(--accent-light);">ADMIN</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">View Site</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Admin Dashboard Content -->
+  <section class="section admin-page" style="padding-top: 100px;">
+    <div class="container" style="max-width: 1400px;">
+      
+      <!-- Stats Row -->
+      <div class="admin-stats" id="adminStats">
+        <!-- Injected by JS -->
+        <div class="spinner" style="margin: 20px auto;"></div>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="admin-controls">
+        <div class="admin-search">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="searchOrders" placeholder="Search customer, email, or project..." />
+        </div>
+        <div class="admin-filter">
+          <select id="filterStatus">
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Processing">Processing</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="admin-table-wrapper">
+        <table class="admin-table" id="ordersTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Project</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTbody">
+            <tr><td colspan="5" style="text-align: center; padding: 40px;"><div class="spinner" style="margin: 0 auto;"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Update Status Modal -->
+  <div class="modal-overlay" id="updateModalOverlay">
+    <div class="order-modal" style="max-width: 450px;">
+      <span class="modal-close" id="closeUpdateModal">&times;</span>
+      <div class="modal-header">
+        <h2 class="modal-title">Update Order</h2>
+        <p class="modal-subtitle" id="updateModalSubtitle">Order ID: ...</p>
+      </div>
+      <form class="modal-form" id="updateOrderForm">
+        <input type="hidden" id="updateOrderId" />
+        
+        <div class="form-group">
+          <label for="updateStatus">Status</label>
+          <select id="updateStatus" required style="width: 100%; padding: 14px 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary); outline: none;">
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Processing">Processing</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="updateNote">Admin Note (visible to user)</label>
+          <textarea id="updateNote" placeholder="e.g. We have started working on your project..." style="min-height: 80px;"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="updateSubmitBtn">
+          <i class="fa-solid fa-save"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    const canvas = document.getElementById('particleCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2 + 0.5; this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = (Math.random() - 0.5) * 0.4; this.opacity = Math.random() * 0.5 + 0.1;
+          this.hue = Math.random() > 0.5 ? 239 : 280;
+        }
+        update() {
+          this.x += this.speedX; this.y += this.speedY;
+          if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
+          if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
+        }
+        draw() {
+          ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${this.opacity})`; ctx.fill();
+        }
+      }
+      const count = Math.min(60, Math.floor(window.innerWidth / 20));
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>

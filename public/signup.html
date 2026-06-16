@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Create your DeployBuddies account to purchase projects and track your orders." />
+  <title>Sign Up — DeployBuddies</title>
+
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body>
+
+  <!-- Background Effects -->
+  <div class="bg-glow bg-glow--1"></div>
+  <div class="bg-glow bg-glow--2"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Auth Page Layout -->
+  <div class="auth-page">
+    <!-- Left Panel — Branding -->
+    <div class="auth-brand">
+      <a href="index.html" class="auth-brand__logo">⚡ DeployBuddies</a>
+      <div class="auth-brand__content">
+        <div class="auth-brand__orb auth-brand__orb--1"></div>
+        <div class="auth-brand__orb auth-brand__orb--2"></div>
+        <h2>Join DeployBuddies</h2>
+        <p>Create an account to explore premium projects, place orders, and track deliveries in real-time.</p>
+        <div class="auth-brand__features">
+          <div class="auth-brand__feature">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Access Premium Projects</span>
+          </div>
+          <div class="auth-brand__feature">
+            <i class="fa-solid fa-truck-fast"></i>
+            <span>Real-time Order Tracking</span>
+          </div>
+          <div class="auth-brand__feature">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Secure & Private</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel — Signup Form -->
+    <div class="auth-form-section">
+      <div class="auth-card" id="signupCard">
+        <div class="auth-card__header">
+          <h1>Create Account</h1>
+          <p>Fill in your details to get started</p>
+        </div>
+
+        <form id="signupForm" class="auth-form" novalidate>
+          <div class="auth-form__group">
+            <label for="signupName">Full Name</label>
+            <div class="auth-input-wrapper">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="signupName" placeholder="John Doe" required autocomplete="name" />
+            </div>
+            <span class="auth-error" id="signupNameError"></span>
+          </div>
+
+          <div class="auth-form__group">
+            <label for="signupEmail">Email Address</label>
+            <div class="auth-input-wrapper">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <span class="auth-error" id="signupEmailError"></span>
+          </div>
+
+          <div class="auth-form__group">
+            <label for="signupPassword">Password</label>
+            <div class="auth-input-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="signupPassword" placeholder="Min. 6 characters" required autocomplete="new-password" />
+              <button type="button" class="auth-toggle-password" aria-label="Toggle password visibility">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+            <div class="password-strength" id="passwordStrength">
+              <div class="password-strength__bar">
+                <div class="password-strength__fill" id="passwordStrengthFill"></div>
+              </div>
+              <span class="password-strength__text" id="passwordStrengthText"></span>
+            </div>
+            <span class="auth-error" id="signupPasswordError"></span>
+          </div>
+
+          <div class="auth-form__group">
+            <label for="signupConfirmPassword">Confirm Password</label>
+            <div class="auth-input-wrapper">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="signupConfirmPassword" placeholder="Re-enter your password" required autocomplete="new-password" />
+            </div>
+            <span class="auth-error" id="signupConfirmPasswordError"></span>
+          </div>
+
+          <div class="auth-form__options">
+            <label class="auth-checkbox">
+              <input type="checkbox" id="agreeTerms" required />
+              <span class="auth-checkbox__mark"></span>
+              I agree to the <a href="#" style="color: var(--accent-light);">Terms & Conditions</a>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit" id="signupSubmitBtn">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Create Account</span>
+          </button>
+
+          <div class="auth-error auth-error--global" id="signupGlobalError"></div>
+        </form>
+
+        <div class="auth-card__footer">
+          <p>Already have an account? <a href="login.html">Sign In</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <!-- Particles only -->
+  <script>
+    const canvas = document.getElementById('particleCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2 + 0.5; this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = (Math.random() - 0.5) * 0.4; this.opacity = Math.random() * 0.5 + 0.1;
+          this.hue = Math.random() > 0.5 ? 239 : 280;
+        }
+        update() {
+          this.x += this.speedX; this.y += this.speedY;
+          if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
+          if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
+        }
+        draw() {
+          ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${this.opacity})`; ctx.fill();
+        }
+      }
+      const count = Math.min(60, Math.floor(window.innerWidth / 20));
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+  </script>
+
+</body>
+</html>

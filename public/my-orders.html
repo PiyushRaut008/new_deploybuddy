@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Track your DeployBuddies orders and see real-time status updates." />
+  <title>My Orders — DeployBuddies</title>
+
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body>
+
+  <!-- Background Effects -->
+  <div class="bg-glow bg-glow--1"></div>
+  <div class="bg-glow bg-glow--2"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">⚡ DeployBuddies</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="index.html#designs">Designs</a></li>
+        <li><a href="index.html#contact">Custom Order</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <section class="section orders-page" style="padding-top: 120px;">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Order Tracking</span>
+        <h1 class="section-title">My Orders</h1>
+        <p class="section-desc">Track the status of all your purchases in real-time.</p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="orders-loading" id="ordersLoading">
+        <div class="spinner"></div>
+        <p>Loading your orders...</p>
+      </div>
+
+      <!-- Orders List -->
+      <div class="orders-list" id="ordersList" style="display: none;"></div>
+
+      <!-- Empty State -->
+      <div class="orders-empty" id="ordersEmpty" style="display: none;">
+        <div class="orders-empty__icon">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <h3>No Orders Yet</h3>
+        <p>You haven't placed any orders. Browse our projects and get started!</p>
+        <a href="index.html#projects" class="btn btn-primary" style="margin-top: 20px;">
+          <i class="fa-solid fa-layer-group"></i> Browse Projects
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <span class="footer-logo">⚡ DeployBuddies</span>
+        <p class="footer-text">&copy; 2026 DeployBuddies. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/my-orders.js"></script>
+  <script>
+    // Particle background
+    const canvas = document.getElementById('particleCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      class Particle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2 + 0.5; this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = (Math.random() - 0.5) * 0.4; this.opacity = Math.random() * 0.5 + 0.1;
+          this.hue = Math.random() > 0.5 ? 239 : 280;
+        }
+        update() {
+          this.x += this.speedX; this.y += this.speedY;
+          if (this.x < 0) this.x = canvas.width; if (this.x > canvas.width) this.x = 0;
+          if (this.y < 0) this.y = canvas.height; if (this.y > canvas.height) this.y = 0;
+        }
+        draw() {
+          ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${this.opacity})`; ctx.fill();
+        }
+      }
+      const count = Math.min(60, Math.floor(window.innerWidth / 20));
+      for (let i = 0; i < count; i++) particles.push(new Particle());
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+    // Navbar scroll effect
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+      if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+    // Mobile nav toggle
+    const navToggle = document.querySelector('.nav-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    if (navToggle) navToggle.addEventListener('click', () => navLinks.classList.toggle('active'));
+    // Update navbar auth
+    if (typeof updateNavbarAuth === 'function') updateNavbarAuth();
+  </script>
+
+</body>
+</html>
